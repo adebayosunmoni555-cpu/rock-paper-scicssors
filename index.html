@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <style>
+/* :root{
+    --hg-dark:#12181f;
+     --hg-card:#1b222b;
+      --hover-dark:#2f3945;
+       --accent:#ffd700;
+        --player-color:#4facfe;
+         --cpu-color:#fe93fb;
+         
+} */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-outer: #101720;
+  --card-bg: #1c222b;
+  --slot-bg: #262d38;
+  --slot-hover: #2f3846;
+  --text-main: #eef2f6;
+  --text-muted: #7c8798;
+  --accent-gold: #f3c623;
+  --win-color: #38d399;
+  --lose-color: #f87171;
+  --draw-color: #fbbf24;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background-color: var(--bg-outer);
+  color: var(--text-main);
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: 1.5rem;
+}
+
+.game-container {
+  width: 100%;
+  max-width: 640px;
+  background-color: var(--card-bg);
+  border-radius: 16px;
+  padding: 2.5rem 2.25rem 2rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.game-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--accent-gold);
+  text-transform: uppercase;
+  margin-bottom: 0.45rem;
+}
+
+.subtitle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.weapons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.weapon-card {
+  background-color: var(--slot-bg);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 1.75rem 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.weapon-card:hover {
+  background-color: var(--slot-hover);
+  transform: translateY(-4px);
+  border-color: rgba(243, 198, 35, 0.45);
+}
+
+.weapon-card:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.glove-icon {
+  width: 78px;
+  height: 66px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+.weapon-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  transition: color 0.15s ease;
+}
+
+.weapon-card:hover .weapon-label {
+  color: var(--text-main);
+}
+
+.battle-status {
+  margin-top: 1.5rem;
+  min-height: 1.4rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.battle-status.win {
+  color: var(--win-color);
+}
+
+.battle-status.lose {
+  color: var(--lose-color);
+}
+
+.battle-status.draw {
+  color: var(--draw-color);
+}
+
+.scoreboard {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+@media (max-width: 520px) {
+  .game-container {
+    padding: 1.75rem 1.25rem 1.5rem;
+  }
+
+  .weapons {
+    gap: 0.65rem;
+  }
+
+  .glove-icon {
+    width: 58px;
+    height: 48px;
+  }
+
+  .scoreboard {
+    gap: 2rem;
+  }
+}
+ .hidden {
+  display: none !important;
+}
+
+.battle-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.35rem;
+}
+
+.arena {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.combatant {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.badge-you {
+  background-color: #2563eb;
+}
+
+.badge-cpu {
+  background-color: #7e22ce;
+}
+
+.arena-emoji {
+  font-size: 4.5rem;
+  line-height: 1;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+}
+
+.vs-text {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  margin-top: 1.5rem;
+}
+
+@keyframes shake-hand {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-16px) rotate(-8deg);
+  }
+  40% {
+    transform: translateY(6px) rotate(6deg);
+  }
+  60% {
+    transform: translateY(-14px) rotate(-6deg);
+  }
+  80% {
+    transform: translateY(5px) rotate(5deg);
+  }
+}
+
+.shaking {
+  animation: shake-hand 0.45s ease-in-out infinite;
+}
+
+.round-result {
+  min-height: 1.6rem;
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.round-result.win {
+  color: #38d399;
+}
+
+.round-result.lose {
+  color: #f87171;
+}
+
+.round-result.draw {
+  color: #fbbf24;
+}
+
+.play-again-btn {
+  background-color: var(--accent-gold);
+  color: #151921;
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 1.65rem;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.play-again-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+
+.play-again-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.play-again-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .arena-emoji {
+    font-size: 3.3rem;
+  }
+}
+.hidden {
+  display: none !important;
+}
+
+.battle-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.35rem;
+}
+
+.arena {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.combatant {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.badge-you {
+  background-color: #2563eb;
+}
+
+.badge-cpu {
+  background-color: #7e22ce;
+}
+
+.arena-emoji {
+  font-size: 4.5rem;
+  line-height: 1;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+}
+
+.vs-text {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  margin-top: 1.5rem;
+}
+
+@keyframes shake-hand {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-16px) rotate(-8deg);
+  }
+  40% {
+    transform: translateY(6px) rotate(6deg);
+  }
+  60% {
+    transform: translateY(-14px) rotate(-6deg);
+  }
+  80% {
+    transform: translateY(5px) rotate(5deg);
+  }
+}
+
+.shaking {
+  animation: shake-hand 0.45s ease-in-out infinite;
+}
+
+.round-result {
+  min-height: 1.6rem;
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.round-result.win {
+  color: #38d399;
+}
+
+.round-result.lose {
+  color: #f87171;
+}
+
+.round-result.draw {
+  color: #fbbf24;
+}
+
+.play-again-btn {
+  background-color: var(--accent-gold);
+  color: #151921;
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 1.65rem;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.play-again-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+
+.play-again-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.play-again-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .arena-emoji {
+    font-size: 3.3rem;
+  }
+}
+    </style>
+    <!-- <div class="game-container">
+        <h1>BATTLE</h1>
+   
+    <div id="selection-screen">
+        <p class="introduction">choose your weapon</p>
+        <div class="choice" onclick="play(rock)">
+            <img src="👊" alt="">
+            <span>rock</span>
+
+              <div class="choice" onclick="play(paper)">
+            <img src=":" alt="">
+            <span>paper</span>
+
+              <div class="choice" onclick="play(scissors)">
+            <img src="✌️" alt="">
+            <span>scissors</span>
+        </div>
+    </div>
+     </div>
+     <div id="result-screen" class="hidden">
+        <div class="battle-area">
+            <div class="hand-wrapper">
+                <span class="label-player">
+                    you
+                </span>
+<img src="👊" alt="" class="hand">
+<div class="vs">VS</div>
+                     <span class="label-cpu">
+                    computer
+                </span>
+                <img src="👊" alt="" class="hand">
+            </div>
+       <h2 class="result-text"></h2>
+       <button onclick="reset()">PLAY AGAIN</button>
+
+        </div>
+        <div class="score-board">
+            <div class="won">0</div>
+            <div class="draw">0</div>
+            <div class="loss">0</div>
+
+        </div>
+     </div> -->
+     <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battle — Choose Your Weapon</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game-container">
+    <header class="game-header">
+      <h1 class="title">BATTLE</h1>
+      <p id="game-subtitle" class="subtitle">CHOOSE YOUR WEAPON</p>
+    </header>
+
+    <section id="selection-view" class="weapons" aria-label="Weapon choices">
+      <button class="weapon-card" data-weapon="rock" aria-label="Rock">
+        <span class="weapon-emoji" role="img" aria-hidden="true">👊</span>
+        <span class="weapon-label">ROCK</span>
+      </button>
+
+      <button class="weapon-card" data-weapon="paper" aria-label="Paper">
+        <span class="weapon-emoji" role="img" aria-hidden="true">🤚</span>
+        <span class="weapon-label">PAPER</span>
+      </button>
+
+      <button class="weapon-card" data-weapon="scissors" aria-label="Scissors">
+        <span class="weapon-emoji" role="img" aria-hidden="true">✌️</span>
+        <span class="weapon-label">SCISSORS</span>
+      </button>
+    </section>
+
+    <section id="battle-view" class="battle-view hidden" aria-live="polite">
+      <div class="arena">
+        <div class="combatant">
+          <span class="badge badge-you">YOU</span>
+          <div id="player-hand" class="arena-emoji">🪨</div>
+        </div>
+
+        <span class="vs-text">VS</span>
+
+        <div class="combatant">
+          <span class="badge badge-cpu">COMPUTER</span>
+          <div id="computer-hand" class="arena-emoji">📄</div>
+        </div>
+      </div>
+
+      <div id="round-result" class="round-result"></div>
+
+      <button id="play-again-btn" class="play-again-btn" type="button">
+        PLAY AGAIN
+      </button>
+    </section>
+
+    <footer class="scoreboard">
+      <div class="stat">
+        <span class="stat-label">WON</span>
+        <span id="won-count" class="stat-value">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">LOST</span>
+        <span id="lost-count" class="stat-value">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">DRAW</span>
+        <span id="draw-count" class="stat-value">0</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+    <script>
+const selectionView = document.getElementById("selection-view");
+const battleView = document.getElementById("battle-view");
+const subtitleEl = document.getElementById("game-subtitle");
+
+const weaponButtons = document.querySelectorAll(".weapon-card");
+const playerHandEl = document.getElementById("player-hand");
+const computerHandEl = document.getElementById("computer-hand");
+const roundResultEl = document.getElementById("round-result");
+const playAgainBtn = document.getElementById("play-again-btn");
+
+const wonEl = document.getElementById("won-count");
+const lostEl = document.getElementById("lost-count");
+const drawEl = document.getElementById("draw-count");
+
+const WEAPONS = ["rock", "paper", "scissors"];
+
+const EMOJI_MAP = {
+  rock: "👊",
+  paper: "🤚",
+  scissors: "✌️",
+};
+
+const BEATS = {
+  rock: "scissors",
+  paper: "rock",
+  scissors: "paper",
+};
+
+const scores = {
+  won: 0,
+  lost: 0,
+  draw: 0,
+};
+
+let isAnimating = false;
+
+function getComputerChoice() {
+  const randomIndex = Math.floor(Math.random() * WEAPONS.length);
+  return WEAPONS[randomIndex];
+}
+
+function updateScoreboard() {
+  wonEl.textContent = scores.won;
+  lostEl.textContent = scores.lost;
+  drawEl.textContent = scores.draw;
+}
+
+function startBattle(playerChoice) {
+  if (isAnimating) return;
+  isAnimating = true;
+
+  const computerChoice = getComputerChoice();
+
+  selectionView.classList.add("hidden");
+  battleView.classList.remove("hidden");
+  subtitleEl.textContent = "GET READY...";
+
+  playerHandEl.textContent = EMOJI_MAP.rock;
+  computerHandEl.textContent = EMOJI_MAP.rock;
+  playerHandEl.classList.add("shaking");
+  computerHandEl.classList.add("shaking");
+
+  roundResultEl.textContent = "";
+  roundResultEl.className = "round-result";
+  playAgainBtn.disabled = true;
+
+  setTimeout(() => {
+    playerHandEl.classList.remove("shaking");
+    computerHandEl.classList.remove("shaking");
+
+    playerHandEl.textContent = EMOJI_MAP[playerChoice];
+    computerHandEl.textContent = EMOJI_MAP[computerChoice];
+    subtitleEl.textContent = "ROUND RESULT";
+
+    if (playerChoice === computerChoice) {
+      scores.draw += 1;
+      roundResultEl.textContent = "IT'S A DRAW!";
+      roundResultEl.classList.add("draw");
+    } else if (BEATS[playerChoice] === computerChoice) {
+      scores.won += 1;
+      roundResultEl.textContent = "YOU WIN!";
+      roundResultEl.classList.add("win");
+    } else {
+      scores.lost += 1;
+      roundResultEl.textContent = "COMPUTER WINS!";
+      roundResultEl.classList.add("lose");
+    }
+
+
+    
+    updateScoreboard();
+    playAgainBtn.disabled = false;
+    isAnimating = false;
+  }, 950);
+}
+
+function resetToSelection() {
+  if (isAnimating) return;
+  battleView.classList.add("hidden");
+  selectionView.classList.remove("hidden");
+  subtitleEl.textContent = "CHOOSE YOUR WEAPON";
+}
+
+
+weaponButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const choice = button.dataset.weapon;
+    if (!WEAPONS.includes(choice)) return;
+    startBattle(choice);
+  });
+
+playAgainBtn.addEventListener("click", resetToSelection);
+    </script>
+</body>
+</html>
